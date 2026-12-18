@@ -1,0 +1,86 @@
+name: XAPK AzurLane JMBQ Build (self-maintained)
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Select Game Server"
+        required: true
+        type: choice
+        options:
+          - TW
+          - EN
+          - JP
+          - KR
+      mod_url:
+        description: "MOD 补丁直链（留空 = 取 JMBQ01/azurlan 最新 Release）"
+        required: false
+        type: string
+        default: ""
+      mod_version:
+        description: "MOD 版本号（留空 = 自动取 Release tag）"
+        required: false
+        type: string
+        default: ""
+      apktool_version:
+        description: "apktool 版本（默认 2.12.1）"
+        required: false
+        type: string
+        default: "2.12.1"
+      skip_mt:
+        description: "是否跳过 MT 文件提供器注入（1=跳过）"
+        required: false
+        type: string
+        default: "0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: xapk-build-${{ github.event.inputs.region }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: "18"
+          distribution: "adopt"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install build-tools and 7z
+        run: |
+          yes | sdkmanager --install "build-tools;35.0.0" > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq p7zip-full zip unzip > /dev/null
+
+      - name: Build XAPK
+        env:
+          MOD_URL: ${{ github.event.inputs.mod_url }}
+          MOD_VERSION: ${{ github.event.inputs.mod_version }}
+          APKTOOL_VERSION: ${{ github.event.inputs.apktool_version }}
+          SYNC_MT: ${{ github.event.inputs.skip_mt == '1' && '0' || '1' }}
+        run: |
+          chmod +x merge_build.sh
+          ./merge_build.sh "${{ github.event.inputs.region }}"
+
+      - name: Generate Release Notes
+        run: |
+          cp RELEASE_NOTES.md current_release.md
+          echo "" >> current_release.md
+
+      - name: Release and Upload Assets
+        uses: ncipollo/release-action@v1
+        with:
+          tag: "${{ env.JMBQ_VERSION }}-XAPK"
+          name: "AzurLane JMBQ ${{ env.JMBQ_VERSION }} Build XAPK"
+          artifacts: "${{ github.event.inputs.region }}-V.${{ env.VERSION }}.7z.*"
+          allowUpdates: true
+          bodyFile: "current_release.md"

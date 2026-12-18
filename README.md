@@ -1,94 +1,94 @@
-<div align="center">
-  <img src="https://count.getloli.com/@azurlanejmbq?name=azurlanejmbq&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto" alt="访问计数" />
-  <h3 align="center">Azurlane Build</h3>
+# AzurLane JMBQ Build —— 自维护 Fork
 
-  ![forks](https://img.shields.io/github/forks/Chtholly344/Azurlane-Build.svg?style=flat&label=分支数)
-  ![stars](https://img.shields.io/github/stars/Chtholly344/Azurlane-Build?style=flat&label=星标数)
-  ![issues](https://img.shields.io/github/issues/Chtholly344/Azurlane-Build)
-  <p align="center">
-    使用Github Workflow自动构建对应区服的APK/XAPK
-    <br />
-    <br />
-    <a>发现问题？提交</a>
-    <a href="https://github.com/Chtholly344/Azurlane-Build/issues">Issue</a>
-  </p>
+这是 [`890769260/Azurlane-Build`](https://github.com/890769260/Azurlane-Build) 的可直接运行副本：
+把原来的 `merge_build.sh` 加固了一轮，并给 GitHub Actions 加了 `mod_url` 等输入和 MOD 上游监控。
 
-</div>
+## 一、建 fork（二选一）
 
----
+### 方式 A（推荐，最省事）：网页 Fork 后替换文件
 
-## ⚠️ 重要提示
+1. 打开 <https://github.com/890769260/Azurlane-Build> → 右上角 **Fork** → **Create fork**。
+   这样 `key/`、`MTDataFilesProvider/`、`images/` 等上游文件都会带过来。
+2. 用本目录里的文件覆盖你 fork 里的同名文件：
+   - `merge_build.sh`
+   - `.github/workflows/build-apk.yml`、`build-xapk.yml`、`watch-mod.yml`
+   - `RELEASE_NOTES.md`（可选）
+3. 建议删除上游的两个旧工作流（`main.yml`、`xapk.yml`），避免 Actions 列表里出现两套重复入口。
+4. 确认仓库里 `key/testkey.pk8`、`key/testkey.x509.pem` 存在（fork 自带）。
 
-## 因为我本人已经不怎么玩这个游戏了，更新完全随缘，而且现在AI编写代码的能力已经比较可观了，如果你有一定的了解可以自行fork修改，所以不要过于期待本仓库的更新
+### 方式 B：把这个目录推成新仓库
 
-本项目仅用于学习和研究，请在遵守相关法律法规的前提下使用本项目，若您违规使用使用本项目，那么所导致的一切后果将由您本人承担。
+1. 在 GitHub 新建空仓库（例如 `Azurlane-Build-fork`），不要勾选 README。
+2. 本地推送：
 
-- **风险警告**：使用mod可能涉及未知风险，如果您坚持使用，那么您将承担可能会造成的任何后果，包括但不限于您的游戏账号被封禁
-- **登录问题**：重新打包的APK签名与官方版本不同，可能导致第三方授权登录失败。请优先使用二维码或验证码登录。或使用此[方案](https://github.com/JMBQ/azurlane/issues/155#issue-3786864655)解决
-
----
-
-## 各渠道服安装包官方下载地址
-若您有一定的动手能力，请自行fork本仓库，手动运行工作流来获取对应的APK
-
-### ⚠️⚠️⚠️ 注意！！！
-- **OPPO**，**4399**，**vivo**，**bilibili**，**应用宝**，**荣耀**渠道服请自行下载安装包，上传网盘后获取直链下载。网盘建议使用[钛盘](https://tmp.link)来获取下载直链
-
-#### 💢💢💢 碎碎念！！！
-~~已被中心化网盘的一次性直链限制整麻了。点击下载并获取直链的同时，直链直接报废，导致频繁构建失败。~~
-
-<div align="center" style="margin: 10px 0;">
-  <a href="https://game.bilibili.com/blhx"><img src="images/bilibili.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://app.mi.com/details?id=com.bilibili.blhx.mi"><img src="images/xiaomi.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://sj.qq.com/appdetail/com.tencent.tmgp.bilibili.blhx"><img src="images/yingyongbao.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://www.9game.cn/search/?keyword=%E7%A2%A7%E8%93%9D%E8%88%AA%E7%BA%BF"><img src="images/jiuyou.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://game.vivo.com.cn/#/detail/56580"><img src="images/vivo.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://a.4399.cn/game-id-107008.html"><img src="images/4399.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://game.oppomobile.com/about/index2.html"><img src="images/oppo.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://app.so.com/detail/index?pname=com.bilibili.blhx.qihoo&id=3804929"><img src="images/360.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://game.mlinkapp.com/game/detail/3162763?contentId=3162763"><img src="images/meizu.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://3g.lenovomm.com/redsea/com.bilibili.blhx.lenovo"><img src="images/lenovo.svg" width="50" style="margin: 0 5px;"></a>
-  <a href="https://www.honor.com/cn/tech/honor-app-market"><img src="images/honor.svg" width="50" style="margin: 0 5px;"></a>
-</div>
-
----
-## 项目目录
+```bash
+cd Azurlane-Build-fork
+git remote add origin https://github.com/<你的用户名>/Azurlane-Build-fork.git
+git push -u origin main
 ```
 
-├── 📁 .github
-│    └── 📁 workflows
-│    ├── ⚙️ main.yml
-│    └── ⚙️ xapk.yml
-├── 📁 images
-├── 📁 key
-│    ├── 📄 testkey.pk8
-│    └── 📄 testkey.x509.pem
-├── ⚙️ .gitignore
-├── 📝 README.md
-└── 📄 merge_build.sh  # 构建脚本
+3. **必须补签名密钥**：去上游的 <https://github.com/890769260/Azurlane-Build/tree/main/key> 下载
+   `testkey.pk8`、`testkey.x509.pem`，放进你仓库的 `key/` 目录再 commit。
+   没有它们，签名步骤会直接报错。
 
+首次 `git push` 需要 GitHub 登录/Token；优先用浏览器走方式 A。
+
+## 二、跑起来
+
+### APK 模式（渠道服：Bilibili / Xiaomi / OPPO / vivo / Lenovo / JiuYou …）
+
+Actions → **APK AzurLane JMBQ Build (self-maintained)** → Run workflow：
+
+| 输入 | 说明 |
+|---|---|
+| `server_name` | 区服名称，纯英文/数字，例如 `Bilibili` |
+| `download_url` | 官方 APK 直链（渠道服必须自己提供） |
+| `mod_url` | 可选。留空 = 自动取 `JMBQ01/azurlan` 最新 Release |
+| `mod_version` | 可选。留空 = 用 Release tag；手动填 `mod_url` 时建议同时填 |
+| `apktool_version` | 默认 `2.12.1` |
+| `skip_mt` | `1` = 不注入 MT 文件提供器 |
+
+产出 Release：tag `<MOD版本>-APK`，资产 `<区服>-V.<游戏版本>.7z.001...`（800M 分卷）。
+
+### XAPK 模式（TW / EN / JP / KR）
+
+Actions → **XAPK AzurLane JMBQ Build (self-maintained)** → 选 `region`，apkeep 自动拉最新版。
+
+产出 Release：tag `<MOD版本>-XAPK`。
+
+### MOD 上游监控
+
+`watch-mod.yml` 每天检查 `JMBQ01/azurlan` 最新 tag，比本仓库最新 Release 新就自动开 issue。
+
+## 三、相对上游的改动
+
+| 项 | 上游 | 本副本 |
+|---|---|---|
+| UnityPlayerActivity 注入 | `sed` 硬编码 `.locals 0`，其他值静默失效 | `awk` 在任意 `.locals N` 下一行插入，找不到就报错 |
+| smali 目录 | 新目录 = `smali_classes{MAX+1}` | 同左，且支持 MOD 里多个 `smali_classes*` |
+| MT 文件提供器 | 固定 `smali_classes2` 或 `3` | 写入新序号目录，可用 `SYNC_MT=0` 关闭 |
+| apktool | 默认 latest（TW 单独固定） | 统一固定，默认 2.12.1，可输入覆盖 |
+| MOD 来源 | 仅 `JMBQ01/azurlan` 最新 Release | `mod_url` / `mod_version` 可指向任意镜像 |
+| 签名 | 仅 sign | sign 后追加 `apksigner verify` |
+| 自动化 | 手动 dispatch | 多 `watch-mod.yml` 监控上游 MOD |
+| 自测 | 无 | `selftest.sh`（不依赖 Java） |
+
+## 四、本地运行
+
+需要：JDK 17/18、Android SDK + build-tools 35、`7z`（p7zip-full）、`zip`/`unzip`、`jq`、`curl`。
+
+```bash
+export ANDROID_HOME=/path/to/android-sdk
+export PATH="$PATH:$ANDROID_HOME/build-tools/35.0.0"
+
+./merge_build.sh Bilibili "https://example.com/azurlane-bilibili.apk"
+./merge_build.sh EN
+MOD_URL="https://example.com/MOD_MENU.zip" MOD_VERSION="3.4.0" ./merge_build.sh JP
+bash selftest.sh   # 变换逻辑自测，14 项
 ```
 
----
-## 预览
-![Screenshot_2025-11-23-09-17-23-266_com bilibili azurlane](https://github.com/user-attachments/assets/3d57e120-2444-4a6d-8e0c-afb44f76a9b8)
-<img width="1600" height="900" alt="DD116534BE113DC47D7DA3D253167650" src="https://github.com/user-attachments/assets/5b62fabc-caea-4868-8710-8f5a7e18403c" />
+## 五、注意
 
----
-## 🚧 已知问题
-以下问题将不会被解决：
-
-- **韩服**：启动无响应，可能触发反作弊机制。
-- **华为服**：启动界面卡顿，疑似由于签名验证问题导致HMS Core初始化失败。
-
----
-## 📚 致谢
-
-1. [JMBQ01/azurlan](https://github.com/JMBQ01/azurlan)  
-2. [n0k0m3/PerseusCI](https://github.com/n0k0m3/PerseusCI)
-3. [L-JINBIN/MTDataFilesProvider](https://github.com/L-JINBIN/MTDataFilesProvider)
----
-
-## 📊 Star历史
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Chtholly344/AL-Build&type=Date)](https://star-history.com/#Chtholly344/AL-Build&Date)
+- 首次使用需卸载官方版（签名不同）。
+- 韩服启动无响应、华为服卡顿是上游已知问题。
+- `MOD_MENU` 由 `JMBQ01/azurlan` 提供，不属于本仓库。

@@ -1,0 +1,44 @@
+name: Watch MOD upstream updates
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check latest MOD release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOD_REPO: JMBQ01/azurlan
+        run: |
+          set -euo pipefail
+          mod_tag=$(curl -fsSL "https://api.github.com/repos/${MOD_REPO}/releases/latest" | jq -r '.tag_name')
+          echo "latest mod tag: ${mod_tag}"
+          built=$(gh release view --repo "${GITHUB_REPOSITORY}" --json tagName -q .tagName 2>/dev/null | sed 's/-APK$//; s/-XAPK$//' || true)
+          echo "latest built mod version: ${built:-none}"
+          if [ -z "${built}" ]; then
+            echo "尚无构建记录，跳过（先跑一次 APK/XAPK 构建）"
+            exit 0
+          fi
+          if [ "${mod_tag}" = "${built}" ]; then
+            echo "已是最新，跳过"
+            exit 0
+          fi
+          gh label create upstream-update --color 0e8a16 --description "MOD 上游有新版本" 2>/dev/null || true
+          existing=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --label upstream-update --json title -q '.[].title' 2>/dev/null || true)
+          if echo "${existing}" | grep -Fq "${mod_tag}"; then
+            echo "已有提醒，跳过"
+            exit 0
+          fi
+          if ! gh issue create --repo "${GITHUB_REPOSITORY}" \
+            --title "[upstream] MOD ${mod_tag} 已发布（当前构建 ${built}）" \
+            --label upstream-update \
+            --body "检测到 ${MOD_REPO} 发布新版本 ${mod_tag}，当前最新构建版本为 ${built}。请运行 APK/XAPK 构建工作流进行更新。"; then
+            echo "::warning::无法创建 issue（仓库可能未开启 Issues），请在 Actions 页面手动查看。"
+          fi
