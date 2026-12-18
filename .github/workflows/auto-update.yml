@@ -1,0 +1,85 @@
+name: Auto update builds
+
+on:
+  schedule:
+    - cron: "45 0 * * *"   # 每天 00:45 UTC：检查 MOD 上游
+    - cron: "15 2 * * 1"   # 每周一 02:15 UTC：强制重建，跟上官方游戏版本
+  workflow_dispatch:
+    inputs:
+      mod_tag:
+        description: "指定 MOD 版本（留空 = 取 JMBQ01/azurlan 最新 Release）"
+        required: false
+        type: string
+        default: ""
+      force:
+        description: "填 1 强制重建（忽略同版本已有产物）"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: auto-update-builds
+  cancel-in-progress: false
+
+jobs:
+  auto-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check versions and dispatch builds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOD_REPO: JMBQ01/azurlan
+          INPUT_MOD_TAG: ${{ github.event.inputs.mod_tag }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          force="${INPUT_FORCE:-}"
+          if [ "${EVENT_SCHEDULE:-}" = "15 2 * * 1" ]; then force="1"; fi
+
+          mod_tag="${INPUT_MOD_TAG:-}"
+          if [ -z "${mod_tag}" ]; then
+            mod_tag=$(curl -fsSL "https://api.github.com/repos/${MOD_REPO}/releases/latest" | jq -r '.tag_name // empty')
+          fi
+          [ -n "${mod_tag}" ] || { echo "无法获取 MOD 最新版本"; exit 1; }
+          echo "MOD 版本: ${mod_tag}（force=${force:-0}）"
+
+          xapk_assets=$(gh release view "${mod_tag}-XAPK" --repo "${GITHUB_REPOSITORY}" --json assets -q '.assets[].name' 2>/dev/null || true)
+          apk_assets=$(gh release view "${mod_tag}-APK" --repo "${GITHUB_REPOSITORY}" --json assets -q '.assets[].name' 2>/dev/null || true)
+
+          dispatched=0
+          for region in TW EN JP KR; do
+            if [ "${force}" = "1" ] || ! grep -qE "^${region}-V\.[^/]+\.7z\." <<< "${xapk_assets}"; then
+              echo "dispatch XAPK ${region}"
+              gh workflow run build-xapk.yml --repo "${GITHUB_REPOSITORY}" --ref main \
+                -f region="${region}" -f mod_version="${mod_tag}"
+              dispatched=$((dispatched+1))
+            fi
+          done
+
+          if [ -f .github/apk-servers.json ]; then
+            while IFS=$'\t' read -r server url; do
+              [ -n "${server}" ] && [ -n "${url}" ] || continue
+              if [ "${force}" = "1" ] || ! grep -qE "^${server}-V\.[^/]+\.7z\." <<< "${apk_assets}"; then
+                echo "dispatch APK ${server}"
+                gh workflow run build-apk.yml --repo "${GITHUB_REPOSITORY}" --ref main \
+                  -f server_name="${server}" -f download_url="${url}" -f mod_version="${mod_tag}"
+                dispatched=$((dispatched+1))
+              fi
+            done < <(jq -r 'to_entries[] | select(.value | type == "string" and length > 0) | [.key, .value] | @tsv' .github/apk-servers.json)
+          fi
+
+          {
+            echo "### Azurlane auto-update"
+            echo ""
+            echo "- MOD 版本: \`${mod_tag}\`"
+            echo "- 触发次数: ${dispatched}"
+            echo "- 模式: $([ "${force}" = "1" ] && echo '强制重建' || echo '仅补缺')"
+          } >> "$GITHUB_STEP_SUMMARY"

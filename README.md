@@ -60,6 +60,10 @@ Actions → **XAPK AzurLane JMBQ Build (self-maintained)** → 选 `region`，ap
 
 `watch-mod.yml` 每天检查 `JMBQ01/azurlan` 最新 tag，比本仓库最新 Release 新就自动开 issue。
 
+### 自动更新（auto-update.yml）
+
+`auto-update.yml` 每天 00:45 UTC 检查 `JMBQ01/azurlan` 最新 Release：四个区服（TW/EN/JP/KR）在 `<MOD版本>-XAPK` 里缺哪个产物就自动 dispatch 哪个构建；渠道服 APK 需先在 `.github/apk-servers.json` 里填 `{"区服名": "官方APK直链"}`，缺哪个自动 dispatch 哪个。每周一 02:15 UTC 还会强制重建一次，用来跟上官方游戏版本更新。手动触发 **Auto update builds** 时，可填 `mod_tag` 指定 MOD 版本、填 `force=1` 强制重建。
+
 ## 三、相对上游的改动
 
 | 项 | 上游 | 本副本 |
@@ -70,7 +74,7 @@ Actions → **XAPK AzurLane JMBQ Build (self-maintained)** → 选 `region`，ap
 | apktool | 默认 latest（TW 单独固定） | 统一固定，默认 2.12.1，可输入覆盖 |
 | MOD 来源 | 仅 `JMBQ01/azurlan` 最新 Release | `mod_url` / `mod_version` 可指向任意镜像 |
 | 签名 | 仅 sign | sign 后追加 `apksigner verify` |
-| 自动化 | 手动 dispatch | 多 `watch-mod.yml` 监控上游 MOD |
+| 自动化 | 手动 dispatch | `watch-mod.yml` 监控上游 MOD + `auto-update.yml` 自动补建/周期重建 |
 | 自测 | 无 | `selftest.sh`（不依赖 Java） |
 
 ## 四、本地运行
