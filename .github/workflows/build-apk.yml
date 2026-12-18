@@ -62,6 +62,7 @@ jobs:
 
       - name: Build APK
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MOD_URL: ${{ github.event.inputs.mod_url }}
           MOD_VERSION: ${{ github.event.inputs.mod_version }}
           APKTOOL_VERSION: ${{ github.event.inputs.apktool_version }}

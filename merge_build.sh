@@ -27,6 +27,10 @@ APKTOOL_VERSION="${APKTOOL_VERSION:-2.12.1}"
 SYNC_MT="${SYNC_MT:-1}"
 SPLIT_SIZE="${SPLIT_SIZE:-800M}"
 
+# GitHub API 请求头：有 GH_TOKEN 时带上，避免匿名 60 次/小时限流
+GH_AUTH=()
+[ -n "${GH_TOKEN:-}" ] && GH_AUTH=(-H "Authorization: Bearer ${GH_TOKEN}")
+
 BUILD_TYPE="APK"
 DECODE_OUT="$WORK_DIR/DECODE_Output"
 BUILD_TOOLS_DIR=""
@@ -75,7 +79,7 @@ DOWNLOAD_APKEEP() {
     echo "正在下载 apkeep..."
     local api="https://api.github.com/repos/EFForg/apkeep/releases/tags/1.0.0"
     local link
-    link=$(curl -fsSL "$api" | jq -r '.assets[] | select(.name | contains("x86_64-unknown-linux-gnu")) | .browser_download_url' | head -n 1)
+    link=$(curl -fsSL ${GH_AUTH[@]+"${GH_AUTH[@]}"} "$api" | jq -r '.assets[] | select(.name | contains("x86_64-unknown-linux-gnu")) | .browser_download_url' | head -n 1)
     [ -n "${link}" ] && [ "${link}" != "null" ] || die "找不到 apkeep 下载链接"
     curl -fsSL -o "$WORK_DIR/apkeep" "$link" || die "apkeep 下载失败"
     chmod +x "$WORK_DIR/apkeep"
@@ -96,7 +100,7 @@ DOWNLOAD_MOD_MENU() {
     if [ -z "${MOD_URL}" ]; then
         local api="https://api.github.com/repos/${MOD_REPO}/releases/latest"
         local resp
-        resp=$(curl -fsSL "$api") || die "获取 MOD Release 失败"
+        resp=$(curl -fsSL ${GH_AUTH[@]+"${GH_AUTH[@]}"} "$api") || die "获取 MOD Release 失败"
         MOD_VERSION=$(echo "$resp" | jq -r '.tag_name // empty')
         MOD_URL=$(echo "$resp" | jq -r '[.assets[] | select((.name|endswith(".rar")) or (.name|endswith(".zip")))][0].browser_download_url // empty')
     fi

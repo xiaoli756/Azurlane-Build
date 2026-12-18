@@ -18,7 +18,7 @@ jobs:
           MOD_REPO: JMBQ01/azurlan
         run: |
           set -euo pipefail
-          mod_tag=$(curl -fsSL "https://api.github.com/repos/${MOD_REPO}/releases/latest" | jq -r '.tag_name')
+          mod_tag=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/${MOD_REPO}/releases/latest" | jq -r '.tag_name')
           echo "latest mod tag: ${mod_tag}"
           built=$(gh release view --repo "${GITHUB_REPOSITORY}" --json tagName -q .tagName 2>/dev/null | sed 's/-APK$//; s/-XAPK$//' || true)
           echo "latest built mod version: ${built:-none}"
